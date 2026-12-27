@@ -16,19 +16,36 @@ Halaman utama (`index.html`), `ayat.json`, dan API **baca** (`/api/ayat`, `/api/
 4. **Environment variables → Build** (opsional): tambah `SKIP_DEPENDENCY_INSTALL` = `1` kalau mau cepat (halaman publik tidak butuh `npm install`).
 5. **Save and Deploy**.
 
-### Troubleshooting: `wrangler deploy`
+### Troubleshooting: `wrangler deploy` gagal
 
-Kalau log build berisi:
+Log masih memuat baris:
 
 `Executing user deploy command: npx wrangler deploy`
 
-itu **salah** untuk Pages (itu perintah **Workers**). Wrangler akan memperingatkan: gunakan `wrangler pages deploy`, atau lebih baik **hapus deploy command** sama sekali.
+Artinya field **Deploy command** di dashboard **belum diubah** (itu perintah **Workers**, bukan Pages). Build akan gagal dengan `Missing entry-point to Worker script`.
 
-1. Pages project → **Settings** → **Build**
-2. Kosongkan **Deploy command** (dan biarkan **Build command** kosong)
-3. **Save** → **Retry deployment**
+**Opsi A (disarankan): hapus deploy command**
 
-Deploy Git Pages otomatis meng-upload folder output + folder `functions/` — tidak perlu Wrangler di pipeline.
+1. **Workers & Pages** → pilih project **Pages** (bukan Workers).
+2. **Settings** → **Build**.
+3. **Build command:** kosong.
+4. **Build output directory:** `/`
+5. **Deploy command:** **kosong** (hapus semua teks, termasuk `npx wrangler deploy`).
+6. **Save** → **Deployments** → **Retry deployment**.
+
+**Opsi B: kalau Deploy command wajib diisi**
+
+Ganti isinya menjadi:
+
+```bash
+npm run pages:ship
+```
+
+(`package.json` menjalankan `wrangler pages deploy` untuk Pages, bukan `wrangler deploy`.)
+
+Nama project harus cocok dengan `CF_PAGES_PROJECT_NAME` di Cloudflare, atau ubah default di script `pages:ship`.
+
+**Jangan** pakai `npx wrangler deploy`.
 
 Tunggu deploy pertama selesai. URL sementara: `https://<nama-project>.pages.dev`.
 
