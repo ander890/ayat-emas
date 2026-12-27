@@ -12,7 +12,23 @@ Halaman utama (`index.html`), `ayat.json`, dan API **baca** (`/api/ayat`, `/api/
    - **Framework preset:** None
    - **Build command:** *(kosongkan)*
    - **Build output directory:** `/` (root / `.`)
-4. **Save and Deploy**.
+   - **Deploy command:** *(kosongkan — jangan `npx wrangler deploy`)*
+4. **Environment variables → Build** (opsional): tambah `SKIP_DEPENDENCY_INSTALL` = `1` kalau mau cepat (halaman publik tidak butuh `npm install`).
+5. **Save and Deploy**.
+
+### Troubleshooting: `wrangler deploy`
+
+Kalau log build berisi:
+
+`Executing user deploy command: npx wrangler deploy`
+
+itu **salah** untuk Pages (itu perintah **Workers**). Wrangler akan memperingatkan: gunakan `wrangler pages deploy`, atau lebih baik **hapus deploy command** sama sekali.
+
+1. Pages project → **Settings** → **Build**
+2. Kosongkan **Deploy command** (dan biarkan **Build command** kosong)
+3. **Save** → **Retry deployment**
+
+Deploy Git Pages otomatis meng-upload folder output + folder `functions/` — tidak perlu Wrangler di pipeline.
 
 Tunggu deploy pertama selesai. URL sementara: `https://<nama-project>.pages.dev`.
 
