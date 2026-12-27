@@ -397,25 +397,35 @@ app.get('/api/ayat/random', (req, res) => {
     return res.status(404).json({ error: 'Tidak ada ayat tersedia' });
   }
   
-  // Generate seed berdasarkan waktu (menit dan detik)
-  const now = new Date();
-  const minutes = now.getMinutes();
-  const seconds = now.getSeconds();
-  const seed = minutes * 1000 + seconds;
-  
-  // Seeded random function
-  const seededRandom = (seed) => {
-    const x = Math.sin(seed) * 10000;
-    return x - Math.floor(x);
-  };
-  
-  // Pilih random ayat berdasarkan seed
-  const randomNum = Math.floor(seededRandom(seed) * ayat.length);
+  let randomNum;
+  const exclude = parseInt(req.query.exclude, 10);
+  const poolLength = ayat.length > 1 && !Number.isNaN(exclude) && exclude >= 0 && exclude < ayat.length
+    ? ayat.length - 1
+    : ayat.length;
+
+  if (req.query.fresh === '1') {
+    randomNum = Math.floor(Math.random() * poolLength);
+    if (poolLength < ayat.length && randomNum >= exclude) {
+      randomNum += 1;
+    }
+  } else if (req.query.seed != null && req.query.seed !== '') {
+    const seededRandom = (seed) => {
+      const x = Math.sin(seed) * 10000;
+      return x - Math.floor(x);
+    };
+    randomNum = Math.floor(seededRandom(parseInt(req.query.seed, 10)) * ayat.length);
+  } else {
+    randomNum = Math.floor(Math.random() * poolLength);
+    if (poolLength < ayat.length && randomNum >= exclude) {
+      randomNum += 1;
+    }
+  }
   const randomAyat = ayat[randomNum];
   
   res.json({
     lokasi: randomAyat[0],
-    teks: randomAyat[1]
+    teks: randomAyat[1],
+    index: randomNum
   });
 });
 

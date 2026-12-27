@@ -1,104 +1,196 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ayat Profetik</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/vue@2.6.0"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css"
     integrity="sha512-wnea99uKIC3TJF7v4eKk4Y+lMz2Mklv18+r4na2Gn1abDRPPOeef95xTzdwGD9e6zXJBteMIhZ1+68QC5byJZw=="
     crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <style>
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Source Sans 3', system-ui, sans-serif;
+    min-height: 100vh;
+    min-height: 100dvh;
+    transition: background-color 0.6s ease;
+  }
+  .verse-text {
+    font-family: 'Literata', Georgia, serif;
+    font-size: 1.125rem;
+    line-height: 1.75;
+  }
+  .card-enter {
+    animation: fadeUp 0.45s ease-out;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .btn-ayat:active:not(:disabled) { transform: scale(0.98); }
+  </style>
 </head>
 
-<body class="h-screen overflow-hidden flex items-center justify-center" style="background: #edf2f7;">
-  <div id="app">
-    <div v-bind:class="{ 'animate-pulse': isLoading }" class=" max-w-md py-4 px-8 bg-white shadow-lg rounded-lg my-20"
-      style="margin:10px">
-      <div>
-        <h2 class="text-gray-800 text-3xl font-semibold">
-          <div v-if="isLoading" class="h-2 bg-gray-200 rounded"></div>
-          <div v-else>{{ lokasi_ayat }}</div>
-        </h2>
-        <p class="mt-2 text-gray-600">
-          <div v-if="isLoading" class="h-2 bg-gray-200 rounded"></div>
-          <div v-else>{{ ayat }}</div>
-        </p>
-      </div>
-      <div class="flex justify-end mt-4">
-        <a href="#" class="text-sm font-medium text-indigo-500">GBT Firman Kudus</a>
+<body class="flex flex-col items-center justify-center px-4 py-8 sm:py-12" style="background: #edf2f7;">
+  <div id="app" class="w-full max-w-lg">
+    <div
+      :class="['bg-white shadow-xl rounded-2xl overflow-hidden card-enter', { 'opacity-90': isLoading }]"
+      role="article"
+      aria-live="polite"
+      aria-busy="isLoading"
+    >
+      <div class="h-1.5 w-full bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600"></div>
+      <div class="px-6 py-8 sm:px-8 sm:py-10">
+        <p class="text-xs font-semibold tracking-wider text-amber-700 uppercase mb-3">Ayat profetik</p>
+
+        <template v-if="isLoading && !lokasi_ayat">
+          <div class="space-y-4 animate-pulse">
+            <div class="h-8 bg-gray-200 rounded-lg w-2/3"></div>
+            <div class="h-4 bg-gray-100 rounded w-full"></div>
+            <div class="h-4 bg-gray-100 rounded w-full"></div>
+            <div class="h-4 bg-gray-100 rounded w-5/6"></div>
+          </div>
+        </template>
+        <template v-else>
+          <h1 class="text-2xl sm:text-3xl font-semibold text-gray-900 leading-tight">{{ lokasi_ayat }}</h1>
+          <p class="verse-text text-gray-700 mt-6">{{ ayat }}</p>
+        </template>
+
+        <p v-if="errorMessage" class="mt-4 text-sm text-red-600" role="alert">{{ errorMessage }}</p>
+
+        <div>
+          <button
+            type="button"
+            class="btn-ayat mt-8 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold shadow-md transition disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2"
+            :disabled="isLoading"
+            @click="loadAyatBaru"
+          >
+            <span v-if="isLoading" class="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" aria-hidden="true"></span>
+            <span>{{ isLoading ? 'Memuat…' : 'Ayat baru' }}</span>
+          </button>
+        </div>
       </div>
     </div>
+
+    <footer class="mt-8 text-center">
+      <a
+        href="https://gbtfk.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-sm font-medium text-gray-600 hover:text-amber-700 underline-offset-2 hover:underline"
+      >GBT Firman Kudus</a>
+    </footer>
   </div>
   <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
   <script>
-   function generateSeedBasedOnTime() {
-      // Dapatkan waktu saat ini dalam format menit dan detik
-      let currentDate = new Date();
-      let minutes = currentDate.getMinutes(); // Mendapatkan menit
-      let seconds = currentDate.getSeconds(); // Mendapatkan detik
-    
-      // Gabungkan menit dan detik untuk menghasilkan seed unik
-      let seed = minutes * 1000 + seconds; // Mengkombinasikan menit dan detik untuk menjadi seed
-    
-      return seed;
-    }
-    
-    function seededRandom(seed) {
-      // Algoritma PRNG (Pseudo-Random Number Generator) sederhana: xorshift
-      let x = Math.sin(seed) * 10000;
-      return x - Math.floor(x);
-    }
-    
-    document.addEventListener('DOMContentLoaded', function () {
-      new Vue({
-        el: '#app',
-        data: {
-          lokasi_ayat: "",
-          ayat: "",
-          isLoading: false
-        },
-        mounted() {
-          this.loadAyat()
-          this.loadBg()
-        },
-        methods: {
-          async loadAyat() {
-            this.isLoading = true;
-    
-            try {
-              let response = await axios.get("/api/ayat/random");
-              let randomDelay = Math.random() * 1000; // Random delay antara 0 dan 1 detik
-              
-              setTimeout(() => {
-                this.lokasi_ayat = response.data.lokasi;
-                this.ayat = response.data.teks;
-                this.isLoading = false;
-              }, randomDelay);
-            } catch (error) {
-              console.error('Error loading ayat:', error);
-              this.isLoading = false;
+  const STORAGE_KEY = 'ayatProfetik.v1';
+
+  function readStored() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      if (data && data.lokasi && data.teks) return data;
+    } catch (e) { /* ignore */ }
+    return null;
+  }
+
+  function writeStored(payload) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch (e) { /* ignore */ }
+  }
+
+  function pickBgColor(colors, seed) {
+    const x = Math.sin(seed) * 10000;
+    const r = x - Math.floor(x);
+    return colors[Math.floor(r * colors.length)];
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    new Vue({
+      el: '#app',
+      data: {
+        lokasi_ayat: '',
+        ayat: '',
+        ayatIndex: null,
+        bgColor: '',
+        isLoading: false,
+        errorMessage: ''
+      },
+      mounted() {
+        this.init();
+      },
+      methods: {
+        async init() {
+          const stored = readStored();
+          if (stored) {
+            this.applyAyat(stored.lokasi, stored.teks, stored.index);
+            if (stored.bgColor) {
+              document.body.style.backgroundColor = stored.bgColor;
+              this.bgColor = stored.bgColor;
+            } else {
+              await this.ensureBg();
             }
-          },
-    
-          async loadBg() {
-            let color = await axios.get("./color.json");
-            color = color.data;
-    
-            // Dapatkan seed berdasarkan menit dan detik
-            let seed = generateSeedBasedOnTime();
-            
-            let randomNum = Math.floor(seededRandom(seed) * color.length);
-            let randomDelay = Math.random() * 1000;
-            
-            setTimeout(() => {
-              document.body.style.backgroundColor = color[randomNum];
-            }, randomDelay);
+            return;
+          }
+          await this.loadAyatBaru();
+        },
+        applyAyat(lokasi, teks, index) {
+          this.lokasi_ayat = lokasi;
+          this.ayat = teks;
+          this.ayatIndex = index == null ? null : index;
+          this.errorMessage = '';
+        },
+        persist() {
+          writeStored({
+            lokasi: this.lokasi_ayat,
+            teks: this.ayat,
+            index: this.ayatIndex,
+            bgColor: this.bgColor
+          });
+        },
+        async ensureBg(forceNew) {
+          const colors = (await axios.get('./color.json')).data;
+          const stored = readStored();
+          if (!forceNew && stored && stored.bgColor) {
+            document.body.style.backgroundColor = stored.bgColor;
+            this.bgColor = stored.bgColor;
+            return;
+          }
+          const seed = Date.now();
+          const color = pickBgColor(colors, seed);
+          document.body.style.backgroundColor = color;
+          this.bgColor = color;
+        },
+        async loadAyatBaru() {
+          this.isLoading = true;
+          this.errorMessage = '';
+          try {
+            const params = { fresh: '1' };
+            if (this.ayatIndex != null && !Number.isNaN(this.ayatIndex)) {
+              params.exclude = String(this.ayatIndex);
+            }
+            const response = await axios.get('/api/ayat/random', { params });
+            this.applyAyat(response.data.lokasi, response.data.teks, response.data.index);
+            await this.ensureBg(true);
+            this.persist();
+          } catch (error) {
+            console.error('Error loading ayat:', error);
+            this.errorMessage = 'Gagal memuat ayat. Periksa koneksi lalu coba lagi.';
+          } finally {
+            this.isLoading = false;
           }
         }
-      })
-    })
+      }
+    });
+  });
   </script>
 </body>
 </html>
