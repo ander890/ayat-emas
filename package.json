@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
-    "pages:ship": "npx wrangler@4 pages deploy . --project-name=${CF_PAGES_PROJECT_NAME:-ayat-profetik}"
+    "pages:ship": "node scripts/cf-pages-ship.js"
   },
   "keywords": ["ayat", "server", "admin"],
   "author": "",
