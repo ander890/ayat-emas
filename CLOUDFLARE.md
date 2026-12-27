@@ -47,6 +47,23 @@ Nama project harus cocok dengan `CF_PAGES_PROJECT_NAME` di Cloudflare, atau ubah
 
 **Jangan** pakai `npx wrangler deploy`.
 
+## Deploy otomatis (GitHub Actions)
+
+Repo punya workflow `.github/workflows/cloudflare-pages.yml` — deploy ke project **`ayat-profetik`** setiap push `main` (atau jalankan manual di tab Actions).
+
+### Sekali saja: secret di GitHub
+
+1. Cloudflare → **My Profile** → **API Tokens** → **Create** → template **Edit Cloudflare Workers** (atau custom: **Account** → **Cloudflare Pages** → Edit).
+2. Salin **Account ID** dari overview dashboard (kolom kanan).
+3. GitHub repo **ander890/ayat-emas** → **Settings** → **Secrets and variables** → **Actions** → New secret:
+   - `CLOUDFLARE_API_TOKEN`
+   - `CLOUDFLARE_ACCOUNT_ID`
+4. **Actions** → workflow **Deploy Cloudflare Pages** → **Run workflow**.
+
+Kalau project `ayat-profetik` belum ada: buat dulu di **Workers & Pages** → **Create** → **Pages** → **Direct Upload** (nama `ayat-profetik`), lalu jalankan workflow lagi.
+
+Pasang **custom domain** di project Pages yang sama setelah `.pages.dev` menampilkan halaman ayat (bukan `Hello world`).
+
 Tunggu deploy pertama selesai. URL sementara: `https://<nama-project>.pages.dev`.
 
 ## 2. Custom domain
