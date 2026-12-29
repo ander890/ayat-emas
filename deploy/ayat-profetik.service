@@ -1,0 +1,19 @@
+[Unit]
+Description=Ayat Profetik
+After=network.target
+
+[Service]
+WorkingDirectory=/var/www/ayat-profetik/app
+ExecStart=/usr/bin/node server.js
+Environment=NODE_ENV=production HOST=127.0.0.1 PORT=18755
+User=www-data
+Restart=on-failure
+RestartSec=3
+MemoryMax=256M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

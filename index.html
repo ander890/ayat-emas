@@ -3,194 +3,677 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Ayat Profetik</title>
+  <meta name="description" content="Ayat Alkitab dari GBT Firman Kudus.">
+  <meta name="theme-color" content="#1f2a5a">
+  <meta property="og:title" content="Ayat Profetik">
+  <meta property="og:description" content="Ayat Alkitab dari GBT Firman Kudus.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f2a5a'/%3E%3Cpath d='M14 6h4v6h6v4h-6v10h-4V16H8v-4h6z' fill='%23f2c14e'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/vue@2.6.0"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css"
-    integrity="sha512-wnea99uKIC3TJF7v4eKk4Y+lMz2Mklv18+r4na2Gn1abDRPPOeef95xTzdwGD9e6zXJBteMIhZ1+68QC5byJZw=="
-    crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Charis+SIL:wght@400;700&display=swap" rel="stylesheet">
   <style>
-  html { scroll-behavior: smooth; }
-  body {
-    font-family: 'Source Sans 3', system-ui, sans-serif;
-    min-height: 100vh;
-    min-height: 100dvh;
-    transition: background-color 0.6s ease;
-  }
-  .verse-text {
-    font-family: 'Literata', Georgia, serif;
-    font-size: 1.125rem;
-    line-height: 1.75;
-  }
-  .card-enter {
-    animation: fadeUp 0.45s ease-out;
-  }
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .btn-ayat:active:not(:disabled) { transform: scale(0.98); }
+    @property --latar { syntax: '<color>'; inherits: true; initial-value: #1f2a5a; }
+
+    :root {
+      --latar: #1f2a5a;
+      --teks: #ffffff;
+      --teks-redup: rgba(255, 255, 255, .82);
+      --garis: rgba(255, 255, 255, .5);
+      --emas: #f2c14e;
+      --emas-terang: #ffe3a0;
+      --tinta: #241a02;
+      --kertas: #f8f1e0;
+      --rubrik: #8c1c13;
+      --dasar: color-mix(in oklab, var(--latar) 50%, #0b0c12);
+      --tebal: 1.75rem;
+      --buka: 2000ms;
+      transition: --latar 1s ease;
+    }
+
+    /* svh, bukan dvh: bilah alamat Chrome HP muncul-hilang saat digulir, dan ukuran tidak boleh ikut berubah. */
+    html { overflow-x: hidden; overflow-x: clip; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+    * { box-sizing: border-box; }
+
+    /* Atribut hidden harus menang atas display: flex di bawah. */
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      overflow-x: clip;
+      --tinggi: clamp(24rem, 100svh - 15.75rem, 38rem);
+      --lebar: min(100vw - 3rem, var(--tinggi) * .76);
+      background: var(--dasar);
+      color: var(--teks);
+      font: 400 1rem/1.5 Figtree, system-ui, sans-serif;
+    }
+
+    header,
+    .aksi,
+    footer {
+      width: 100%;
+      max-width: 40rem;
+      margin: 0 auto;
+      padding-left: max(1.5rem, env(safe-area-inset-left));
+      padding-right: max(1.5rem, env(safe-area-inset-right));
+    }
+
+    header { padding-top: 1rem; text-align: center; }
+    h1 { margin: 0; font: 400 1.375rem/1.2 'Charis SIL', Georgia, serif; }
+
+    main {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem 0 1.75rem;
+    }
+
+    .tempat { position: relative; width: var(--lebar); height: var(--tinggi); perspective: 1900px; }
+
+    /* Halaman depan: judul besar, Alkitab sedikit lebih kecil, satu tombol */
+    .beranda {
+      --tinggi: clamp(16rem, 100svh - 21rem, 34rem);
+      --lebar: min(100vw - 6rem, var(--tinggi) * .72);
+    }
+
+    .beranda header { padding-top: clamp(1.25rem, 4svh, 3rem); }
+    .beranda h1 { font-size: clamp(2.5rem, 13vw, 5rem); line-height: 1; }
+    .beranda .tempat { animation: muncul 1s cubic-bezier(.2, .7, .2, 1) both; }
+    @keyframes muncul { from { opacity: 0; transform: translateY(2rem); } }
+
+    .buku,
+    .sampul { transform-style: preserve-3d; }
+
+    .buku {
+      position: relative;
+      width: var(--lebar);
+      height: var(--tinggi);
+      transform: none;
+      transition: transform var(--buka) cubic-bezier(.45, .05, .3, 1);
+    }
+
+    .buku.terbuka { transform: none; }
+    .beranda .buku { cursor: pointer; }
+    .beranda .buku:hover { transform: rotateY(-8deg); transition-duration: .5s; }
+
+    .kulit {
+      background-color: var(--latar);
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='k' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.32' numOctaves='3' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='1.4'%3E%3CfeDistantLight azimuth='225' elevation='58'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23k)'/%3E%3C/svg%3E"),
+        linear-gradient(115deg, #a9a9a9, #5d5d5d 60%, #3d3d3d);
+      background-blend-mode: multiply, soft-light;
+    }
+
+    .belakang,
+    .sampul { position: absolute; inset: -.5rem -.5rem -.5rem 0; }
+
+    .belakang { border-radius: .25rem .75rem .75rem .25rem; transform: translateZ(calc(var(--tebal) * -1)); box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, .4); transition: transform var(--buka) ease; }
+    .terbuka .belakang { transform: translateZ(-14px); }
+
+    /* Tebal Alkitab: sisi kertas emas di kanan dan bawah, hanya terlihat saat tertutup */
+    .sisi { position: absolute; transition: opacity .5s ease .5s; }
+    .sisi.kanan { inset: 0 0 0 auto; width: var(--tebal); transform-origin: right; transform: rotateY(-90deg); background: linear-gradient(rgba(60, 30, 0, 0) 70%, rgba(60, 30, 0, .4)), repeating-linear-gradient(90deg, #f3d68a 0 1px, #b98a32 1px 3px); }
+    .sisi.bawah { inset: auto 0 0; height: var(--tebal); transform-origin: bottom; transform: rotateX(90deg); background: linear-gradient(rgba(50, 26, 0, .45), rgba(50, 26, 0, .45)), repeating-linear-gradient(#f3d68a 0 1px, #b98a32 1px 3px); }
+    .terbuka .sisi { opacity: 0; }
+
+    /* Tepi kertas berlapis emas */
+    .tepi {
+      position: absolute;
+      inset: .125rem -.1875rem -.1875rem 0;
+      border-radius: 0 .375rem .375rem 0;
+      background: repeating-linear-gradient(90deg, #e9c873 0 1px, #a87a26 1px 2px);
+      transform: translateZ(-7px);
+    }
+
+    .kertas {
+      border-radius: 0 .375rem .375rem 0;
+      background:
+        linear-gradient(90deg, rgba(74, 48, 16, .38), rgba(74, 48, 16, .1) 5%, transparent 14%),
+        radial-gradient(120% 90% at 60% 40%, transparent 60%, rgba(150, 105, 40, .2)),
+        var(--kertas);
+      color: #2a2016;
+    }
+
+    .halaman { position: absolute; inset: 0; }
+
+    .isi {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 1rem 1rem .75rem 1.5rem;
+    }
+
+    .isi figcaption {
+      order: -1;
+      padding-bottom: .625rem;
+      border-bottom: 3px double rgba(140, 28, 19, .55);
+      color: var(--rubrik);
+      font: 400 1.375rem/1.3 'Charis SIL', Georgia, serif;
+    }
+
+    .isi abbr { font: 400 1rem Figtree, system-ui, sans-serif; color: #5d4c34; text-decoration: none; }
+
+    .isi blockquote {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      margin: .75rem 0 0;
+      overflow-y: auto;
+      font: 400 1.5rem/1.42 'Charis SIL', Georgia, serif;
+      scrollbar-width: thin;
+      scrollbar-color: #a08a62 transparent;
+    }
+
+    /* margin auto menengahkan ayat pendek tanpa memotong ayat panjang. */
+    .isi blockquote p { margin: auto 0; overflow-wrap: break-word; text-wrap: pretty; }
+
+    .sampul {
+      transform-origin: left center;
+      transform: rotateY(0deg) translateZ(8px);
+      transition: transform var(--buka) cubic-bezier(.45, .05, .35, 1);
+    }
+
+    .terbuka .sampul { transform: rotateY(-180deg) translateZ(8px); }
+
+    .muka {
+      position: absolute;
+      inset: 0;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+    }
+
+    .muka.balik { transform: rotateY(180deg); }
+
+    .depan {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8%;
+      overflow: hidden;
+      border-radius: .25rem .75rem .75rem .25rem;
+      box-shadow: inset 1.25rem 0 1rem -.75rem rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .16);
+    }
+
+    .depan svg { width: 25%; height: auto; fill: var(--emas); }
+
+    .depan span {
+      font: 400 calc(var(--lebar) * .085)/1.1 'Charis SIL', Georgia, serif;
+      color: var(--emas);
+      text-align: center;
+    }
+
+    /* Halaman kiri, terlihat penuh di layar lebar */
+    .kiri { border-radius: .375rem 0 0 .375rem; }
+
+    .sampul .balik { border-radius: .75rem .25rem .25rem .75rem; }
+    .sampul .balik .kiri { position: absolute; inset: .5rem 0 .5rem .5rem; }
+
+    .kiri {
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: .5rem;
+      padding: 1.5rem;
+      background:
+        linear-gradient(270deg, rgba(74, 48, 16, .38), rgba(74, 48, 16, .1) 5%, transparent 14%),
+        var(--kertas);
+      color: var(--rubrik);
+      font: 400 clamp(1.75rem, calc(var(--lebar) * .13), 3rem)/1.15 'Charis SIL', Georgia, serif;
+      text-align: center;
+    }
+
+    .kiri b { font-size: 1.5em; font-weight: 400; color: #2a2016; }
+
+    .pita {
+      position: absolute;
+      bottom: -1.75rem;
+      left: 16%;
+      width: .875rem;
+      height: 3rem;
+      background: linear-gradient(90deg, #a3131f, #d2323d 50%, #8d0f19);
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+      transform: translateZ(-10px);
+    }
+
+    .aksi,
+    footer { position: relative; z-index: 1; }
+
+    .aksi { padding-top: 1rem; padding-bottom: .5rem; text-align: center; }
+    .beranda .utama { min-width: 14rem; min-height: 3.5rem; font-size: 1.125rem; }
+
+
+    button {
+      min-height: 3rem;
+      padding: .625rem 1.25rem;
+      border: 1px solid var(--garis);
+      border-radius: 2rem;
+      background: rgba(0, 0, 0, .22);
+      color: var(--teks);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color .2s ease, transform .15s ease;
+    }
+
+    button:hover { background: rgba(255, 255, 255, .12); }
+    button:active { transform: scale(.97); }
+
+    .utama { min-width: 10rem; border-color: var(--emas); background: var(--emas); color: var(--tinta); }
+    .utama:hover { background: var(--emas-terang); }
+    [aria-disabled="true"] { cursor: progress; }
+
+    :focus-visible { outline: 3px solid var(--teks); outline-offset: 3px; }
+    .isi :focus-visible { outline-color: var(--rubrik); }
+
+    .pesan { margin: 0 0 .75rem; text-align: center; }
+    .pesan:empty { display: none; }
+
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: max(.75rem, env(safe-area-inset-bottom));
+    }
+
+    footer span { color: var(--teks-redup); }
+    footer a { padding: .625rem 0; }
+    footer img { display: block; width: auto; height: 2.25rem; }
+
+    @media (max-width: 30rem) {
+      .aksi .utama { width: 100%; }
+    }
+
+    /* Layar lebar: Alkitab terbuka dua halaman, jadi digeser agar tetap di tengah. */
+    @media (min-width: 60rem) {
+      .buku.terbuka { transform: translateX(50%); }
+      .isi { padding: 2rem 2rem 1.5rem 2.25rem; }
+
+      .beranda { --tinggi: clamp(22rem, 100svh - 14rem, 38rem); display: grid; grid-template: 1fr auto auto 1fr auto / 1fr 1fr; column-gap: 2rem; justify-content: center; padding: 0 max(3rem, 50vw - 36rem); }
+      .beranda > * { max-width: none; margin: 0; }
+      .beranda header { grid-area: 2 / 1; padding: 0 0 2.25rem; text-align: left; }
+      .beranda h1 { font-size: clamp(5.5rem, 9.5vw, 8.5rem); line-height: .95; }
+      .beranda h1 span { display: block; }
+      .beranda .aksi { grid-area: 3 / 1; padding: .5rem 0 0; text-align: left; }
+      .beranda .pesan { text-align: left; }
+      .beranda main { grid-area: 1 / 2 / 5 / 3; }
+      .beranda footer { grid-area: 5 / 1 / 6 / 3; padding-left: 0; padding-right: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
   </style>
 </head>
 
-<body class="flex flex-col items-center justify-center px-4 py-8 sm:py-12" style="background: #edf2f7;">
-  <div id="app" class="w-full max-w-lg">
-    <div
-      :class="['bg-white shadow-xl rounded-2xl overflow-hidden card-enter', { 'opacity-90': isLoading }]"
-      role="article"
-      aria-live="polite"
-      aria-busy="isLoading"
-    >
-      <div class="h-1.5 w-full bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600"></div>
-      <div class="px-6 py-8 sm:px-8 sm:py-10">
-        <p class="text-xs font-semibold tracking-wider text-amber-700 uppercase mb-3">Ayat profetik</p>
+<body class="beranda">
+  <header>
+    <h1><span>Ayat</span> <span>Profetik</span></h1>
+  </header>
 
-        <template v-if="isLoading && !lokasi_ayat">
-          <div class="space-y-4 animate-pulse">
-            <div class="h-8 bg-gray-200 rounded-lg w-2/3"></div>
-            <div class="h-4 bg-gray-100 rounded w-full"></div>
-            <div class="h-4 bg-gray-100 rounded w-full"></div>
-            <div class="h-4 bg-gray-100 rounded w-5/6"></div>
+  <main>
+    <div id="tempat" class="tempat">
+      <div id="buku" class="buku">
+        <div class="belakang kulit"></div>
+        <div class="pita"></div>
+        <div class="tepi"></div>
+        <div class="sisi kanan"></div>
+        <div class="sisi bawah"></div>
+        <div class="halaman kertas">
+          <figure id="isi" class="isi" aria-live="polite" aria-atomic="true"></figure>
+        </div>
+        <div class="sampul" aria-hidden="true">
+          <div class="muka depan kulit">
+            <svg viewBox="0 0 49 83"><path d="M21 0h7v22h21v7H28v54h-7V29H0v-7h21z"/></svg>
+            <span>Alkitab</span>
           </div>
-        </template>
-        <template v-else>
-          <h1 class="text-2xl sm:text-3xl font-semibold text-gray-900 leading-tight">{{ lokasi_ayat }}</h1>
-          <p class="verse-text text-gray-700 mt-6">{{ ayat }}</p>
-        </template>
-
-        <p v-if="errorMessage" class="mt-4 text-sm text-red-600" role="alert">{{ errorMessage }}</p>
-
-        <div>
-          <button
-            type="button"
-            class="btn-ayat mt-8 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold shadow-md transition disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2"
-            :disabled="isLoading"
-            @click="loadAyatBaru"
-          >
-            <span v-if="isLoading" class="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" aria-hidden="true"></span>
-            <span>{{ isLoading ? 'Memuat…' : 'Ayat baru' }}</span>
-          </button>
+          <div class="muka balik kulit"><div id="kiri" class="kiri"></div></div>
         </div>
       </div>
     </div>
+    <noscript>Aktifkan JavaScript di browser untuk menampilkan ayat.</noscript>
+  </main>
 
-    <footer class="mt-8 text-center">
-      <a
-        href="https://gbtfk.com"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="text-sm font-medium text-gray-600 hover:text-amber-700 underline-offset-2 hover:underline"
-      >GBT Firman Kudus</a>
-    </footer>
+  <div class="aksi">
+    <p id="pesan" class="pesan" role="status"></p>
+    <button type="button" id="baru" class="utama">Buka ayat</button>
+    <button type="button" id="bagikan" class="utama" hidden>Bagikan</button>
   </div>
-  <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+
+  <footer>
+    <span>GBT Firman Kudus</span>
+    <a href="https://codelabs.id" target="_blank" rel="noopener noreferrer"><img src="logo-codelabs-putih.png" width="2417" height="1099" alt="CodeLabs"></a>
+  </footer>
+
   <script>
-  const STORAGE_KEY = 'ayatProfetik.v1';
+    // Semua warna gelap, supaya teks putih dan emas selalu terbaca.
+    const LATAR = ['#1f2a5a', '#0f4c4a', '#5b1f2e', '#1f4a33', '#43265c', '#0e4261', '#4a3120', '#5a2a4a'];
+    const $ = (id) => document.getElementById(id);
 
-  function readStored() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return null;
-      const data = JSON.parse(raw);
-      if (data && data.lokasi && data.teks) return data;
-    } catch (e) { /* ignore */ }
-    return null;
-  }
+    const hematGerak = matchMedia('(prefers-reduced-motion: reduce)');
+    let kini = null;
+    let terbuka = false;
+    let sibuk = false;
+    let timerPesan;
 
-  function writeStored(payload) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-    } catch (e) { /* ignore */ }
-  }
+    function el(tag, kelas, teks) {
+      const e = document.createElement(tag);
+      if (kelas) e.className = kelas;
+      if (teks) e.textContent = teks;
+      return e;
+    }
 
-  function pickBgColor(colors, seed) {
-    const x = Math.sin(seed) * 10000;
-    const r = x - Math.floor(x);
-    return colors[Math.floor(r * colors.length)];
-  }
+    // Besarkan huruf sampai ayat mengisi halaman; ayat yang sangat panjang bisa digulir.
+    function pasUkuran() {
+      const kotak = $('isi').querySelector('blockquote');
+      if (!kotak) return;
+      let ukuran = 34;
+      do {
+        kotak.style.fontSize = ukuran + 'px';
+      } while (kotak.scrollHeight > kotak.clientHeight && --ukuran >= 16);
+      if (kotak.scrollHeight > kotak.clientHeight) kotak.tabIndex = 0;
+      else kotak.removeAttribute('tabindex');
+    }
 
-  document.addEventListener('DOMContentLoaded', function () {
-    new Vue({
-      el: '#app',
-      data: {
-        lokasi_ayat: '',
-        ayat: '',
-        ayatIndex: null,
-        bgColor: '',
-        isLoading: false,
-        errorMessage: ''
-      },
-      mounted() {
-        this.init();
-      },
-      methods: {
-        async init() {
-          const stored = readStored();
-          if (stored) {
-            this.applyAyat(stored.lokasi, stored.teks, stored.index);
-            if (stored.bgColor) {
-              document.body.style.backgroundColor = stored.bgColor;
-              this.bgColor = stored.bgColor;
-            } else {
-              await this.ensureBg();
-            }
-            return;
-          }
-          await this.loadAyatBaru();
-        },
-        applyAyat(lokasi, teks, index) {
-          this.lokasi_ayat = lokasi;
-          this.ayat = teks;
-          this.ayatIndex = index == null ? null : index;
-          this.errorMessage = '';
-        },
-        persist() {
-          writeStored({
-            lokasi: this.lokasi_ayat,
-            teks: this.ayat,
-            index: this.ayatIndex,
-            bgColor: this.bgColor
-          });
-        },
-        async ensureBg(forceNew) {
-          const colors = (await axios.get('./color.json')).data;
-          const stored = readStored();
-          if (!forceNew && stored && stored.bgColor) {
-            document.body.style.backgroundColor = stored.bgColor;
-            this.bgColor = stored.bgColor;
-            return;
-          }
-          const seed = Date.now();
-          const color = pickBgColor(colors, seed);
-          document.body.style.backgroundColor = color;
-          this.bgColor = color;
-        },
-        async loadAyatBaru() {
-          this.isLoading = true;
-          this.errorMessage = '';
-          try {
-            const params = { fresh: '1' };
-            if (this.ayatIndex != null && !Number.isNaN(this.ayatIndex)) {
-              params.exclude = String(this.ayatIndex);
-            }
-            const response = await axios.get('/api/ayat/random', { params });
-            this.applyAyat(response.data.lokasi, response.data.teks, response.data.index);
-            await this.ensureBg(true);
-            this.persist();
-          } catch (error) {
-            console.error('Error loading ayat:', error);
-            this.errorMessage = 'Gagal memuat ayat. Periksa koneksi lalu coba lagi.';
-          } finally {
-            this.isLoading = false;
-          }
+    function isiKiri(wadah, ayat) {
+      const [, kitab, nomor] = ayat.lokasi.match(/^(.*) (\S+)$/);
+      wadah.replaceChildren(el('span', '', kitab), el('b', '', nomor));
+    }
+
+    function tampilkan(ayat) {
+      kini = ayat;
+      const kotak = el('blockquote');
+      kotak.append(el('p', '', ayat.teks));
+      const judul = el('figcaption', '', ayat.lokasi + ' ');
+      const versi = el('abbr', '', 'TB');
+      versi.title = 'Terjemahan Baru';
+      judul.append(versi);
+      $('isi').replaceChildren(kotak, judul);
+      pasUkuran();
+    }
+
+    function warnai(latar) {
+      document.documentElement.style.setProperty('--latar', latar);
+      document.querySelector('meta[name="theme-color"]').content = latar;
+    }
+
+    function pesan(teks, tetap) {
+      clearTimeout(timerPesan);
+      $('pesan').textContent = teks;
+      if (teks && !tetap) timerPesan = setTimeout(() => { $('pesan').textContent = ''; }, 4000);
+    }
+
+    const tunggu = (ms) => new Promise((selesai) => setTimeout(selesai, ms));
+
+    // Batas waktu menjaga tombol tidak terkunci bila tab dipindah saat animasi berjalan.
+    function gerak(elemen, langkah, opsi) {
+      const a = elemen.animate(langkah, { fill: 'both', ...opsi });
+      return Promise.race([a.finished, tunggu(opsi.duration + (opsi.delay || 0) + 300)]).catch(() => {});
+    }
+
+    async function ambilAyat() {
+      const batas = new AbortController();
+      const timer = setTimeout(() => batas.abort(), 12000);
+      try {
+        const res = await fetch('/api/ayat/random?fresh=1', { signal: batas.signal });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const { lokasi, teks } = await res.json();
+        return { lokasi, teks, latar };
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function bukaBuku(ayat) {
+      isiKiri($('kiri'), ayat);
+      const awal = $('tempat').getBoundingClientRect();
+      document.body.classList.remove('beranda');
+      $('baru').hidden = true;
+      $('bagikan').hidden = false;
+      tampilkan(ayat);
+      terbuka = true;
+      $('buku').classList.add('terbuka');
+      if (hematGerak.matches) return;
+      // Alkitab meluncur dari tempatnya di halaman depan ke posisi baca.
+      const akhir = $('tempat').getBoundingClientRect();
+      const dx = awal.left + awal.width / 2 - akhir.left - akhir.width / 2;
+      const dy = awal.top + awal.height / 2 - akhir.top - akhir.height / 2;
+      gerak($('tempat'), [
+        { transform: `translate(${dx}px, ${dy}px) scale(${awal.width / akhir.width}, ${awal.height / akhir.height})` },
+        { transform: 'none' }
+      ], { duration: 2000, easing: 'cubic-bezier(.45, .05, .3, 1)', fill: 'backwards' });
+      for (const e of document.querySelectorAll('header, .aksi, footer')) {
+        gerak(e, [{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: 1300, fill: 'backwards' });
+      }
+      await tunggu(2000);
+    }
+
+    // Satu ayat per kunjungan: tidak disimpan, jadi muat ulang halaman menutup Alkitab lagi.
+    // aria-disabled, bukan disabled, supaya fokus keyboard tidak hilang.
+    function kunci(nilai) {
+      sibuk = nilai;
+      for (const id of ['baru', 'bagikan']) $(id).setAttribute('aria-disabled', String(nilai));
+    }
+
+    async function bukaAyat() {
+      if (sibuk || terbuka) return;
+      kunci(true);
+      pesan('');
+      const timerMemuat = setTimeout(() => { $('baru').textContent = 'Memuat…'; }, 250);
+      try {
+        const ayat = await ambilAyat();
+        clearTimeout(timerMemuat);
+        const pakaiTombol = document.activeElement === $('baru');
+        await bukaBuku(ayat);
+        if (pakaiTombol) $('bagikan').focus({ preventScroll: true });
+        siapkanGambar();
+      } catch (error) {
+        console.error('Gagal memuat ayat:', error);
+        clearTimeout(timerMemuat);
+        $('baru').textContent = 'Coba lagi';
+        pesan('Ayat belum bisa dimuat. Periksa koneksi internet, lalu coba lagi.', true);
+      } finally {
+        kunci(false);
+      }
+    }
+
+    function muatGambar(src) {
+      const img = new Image();
+      img.src = src;
+      return img.decode().then(() => img, () => null);
+    }
+
+    // Campuran dua warna hex; p adalah bagian warna pertama.
+    function campur(a, b, p) {
+      const angka = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+      const [x, y] = [angka(a), angka(b)];
+      return `rgb(${x.map((v, i) => Math.round(v * p + y[i] * (1 - p))).join(', ')})`;
+    }
+
+    function pecahBaris(ctx, teks, lebar) {
+      const baris = [];
+      let isi = '';
+      for (const kata of teks.split(/\s+/)) {
+        const coba = isi ? isi + ' ' + kata : kata;
+        if (isi && ctx.measureText(coba).width > lebar) {
+          baris.push(isi);
+          isi = kata;
+        } else {
+          isi = coba;
         }
       }
-    });
-  });
+      baris.push(isi);
+      return baris;
+    }
+
+    // Ukuran story 1080 x 1920, dibuat mirip tangkapan layar aplikasi di HP (skala 3x).
+    // Judul dan kaki dijaga di y 200-1740 karena tepi atas dan bawah biasanya tertutup tombol WhatsApp.
+    async function buatGambar(ayat) {
+      const huruf = ['400 64px "Charis SIL"', '400 46px Figtree', '400 40px Figtree'];
+      const [logo] = await Promise.all([
+        muatGambar('logo-codelabs-putih.png'),
+        Promise.race([
+          Promise.all(huruf.map((h) => document.fonts.load(h))).catch(() => {}),
+          new Promise((selesai) => setTimeout(selesai, 3000))
+        ])
+      ]);
+      const kanvas = document.createElement('canvas');
+      kanvas.width = 1080;
+      kanvas.height = 1920;
+      const ctx = kanvas.getContext('2d');
+      const isi = (warna, x, y, l, t) => { ctx.fillStyle = warna; ctx.fillRect(x, y, l, t); };
+      const kotak = (warna, x, y, l, t, sudut) => {
+        ctx.fillStyle = warna;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x, y, l, t, sudut);
+        else ctx.rect(x, y, l, t);
+        ctx.fill();
+      };
+
+      isi(campur(ayat.latar, '#0b0c12', .5), 0, 0, 1080, 1920);
+      ctx.textBaseline = 'alphabetic';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '400 72px "Charis SIL", Georgia, serif';
+      ctx.fillText('Ayat Profetik', 540, 250);
+      ctx.textAlign = 'left';
+
+      // Alkitab terbuka: sampul, pita, halaman kiri yang mengintip, lalu halaman ayat
+      const [x, y, l, t] = [72, 330, 936, 1200];
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, .4)';
+      ctx.shadowBlur = 80;
+      ctx.shadowOffsetY = 40;
+      kotak(ayat.latar, -40, y - 22, x + l + 62, t + 44, 30);
+      ctx.restore();
+      ctx.fillStyle = '#c3202e';
+      ctx.beginPath();
+      ctx.moveTo(210, y + t);
+      ctx.lineTo(252, y + t);
+      ctx.lineTo(252, y + t + 84);
+      ctx.lineTo(231, y + t + 62);
+      ctx.lineTo(210, y + t + 84);
+      ctx.fill();
+      for (let i = 0; i < 8; i++) isi(i % 2 ? '#a87a26' : '#e9c873', x + l - 4 + i, y + 12, 1, t - 16);
+      isi('#f8f1e0', 0, y, x, t);
+      kotak('#f8f1e0', x - 20, y, l + 16, t, 16);
+      const lipatan = (dari, ke) => {
+        const g = ctx.createLinearGradient(dari, 0, ke, 0);
+        g.addColorStop(0, 'rgba(74, 48, 16, .42)');
+        g.addColorStop(.35, 'rgba(74, 48, 16, .1)');
+        g.addColorStop(1, 'rgba(74, 48, 16, 0)');
+        isi(g, Math.min(dari, ke), y, Math.abs(ke - dari), t);
+      };
+      lipatan(x, x - 72);
+      lipatan(x, x + 130);
+
+      const kiri = x + 72;
+      const lebar = l - 72 - 52;
+      ctx.fillStyle = '#8c1c13';
+      ctx.font = '400 64px "Charis SIL", Georgia, serif';
+      ctx.fillText(ayat.lokasi, kiri, y + 108);
+      const lebarLokasi = ctx.measureText(ayat.lokasi).width;
+      ctx.fillStyle = '#5d4c34';
+      ctx.font = '400 40px Figtree, sans-serif';
+      ctx.fillText('TB', kiri + lebarLokasi + 18, y + 108);
+      isi('rgba(140, 28, 19, .55)', kiri, y + 144, lebar, 3);
+      isi('rgba(140, 28, 19, .55)', kiri, y + 151, lebar, 3);
+
+      // Perkecil huruf sampai ayat muat di halaman.
+      const atas = y + 190;
+      const ruang = t - 240;
+      let ukuran = 96;
+      let baris;
+      let tinggiBaris;
+      for (; ; ukuran -= 2) {
+        ctx.font = `400 ${ukuran}px "Charis SIL", Georgia, serif`;
+        baris = pecahBaris(ctx, ayat.teks, lebar);
+        tinggiBaris = ukuran * 1.42;
+        const muat = baris.length * tinggiBaris <= ruang && baris.every((b) => ctx.measureText(b).width <= lebar);
+        if (muat || ukuran <= 26) break;
+      }
+      const mulai = atas + Math.max(0, (ruang - baris.length * tinggiBaris) / 2);
+      ctx.fillStyle = '#2a2016';
+      baris.forEach((b, i) => ctx.fillText(b, kiri, mulai + ukuran + i * tinggiBaris));
+
+      ctx.fillStyle = 'rgba(255, 255, 255, .85)';
+      ctx.font = '400 46px Figtree, sans-serif';
+      ctx.fillText('GBT Firman Kudus', x, 1700);
+      if (logo) {
+        const tl = 104;
+        const ll = tl * logo.naturalWidth / logo.naturalHeight;
+        ctx.drawImage(logo, x + l - ll, 1736 - tl, ll, tl);
+      }
+
+      const blob = await new Promise((selesai) => kanvas.toBlob(selesai, 'image/jpeg', 0.92));
+      if (!blob) throw new Error('Gambar gagal dibuat');
+      const nama = 'ayat-' + ayat.lokasi.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.jpg';
+      return new File([blob], nama, { type: 'image/jpeg' });
+    }
+
+    let gambar = null;
+
+    // Gambar disiapkan begitu ayat tampil: di iPhone, menu bagikan harus dibuka langsung saat tombol ditekan.
+    function siapkanGambar() {
+      const ini = { berkas: null };
+      ini.janji = buatGambar(kini).then((berkas) => { ini.berkas = berkas; }).catch((e) => console.error('Gagal membuat gambar:', e));
+      gambar = ini;
+    }
+
+    async function bagikan() {
+      if (sibuk) return;
+      pesan('');
+      const ini = gambar;
+      if (!ini.berkas) await ini.janji;
+      if (ini !== gambar) return;
+      if (!ini.berkas) {
+        siapkanGambar();
+        pesan('Gambar belum bisa dibuat. Coba lagi.');
+        return;
+      }
+      if (!navigator.canShare || !navigator.canShare({ files: [ini.berkas] })) {
+        unduh(ini.berkas);
+        return;
+      }
+      try {
+        await navigator.share({ files: [ini.berkas] });
+      } catch (e) {
+        if (e.name === 'NotAllowedError') pesan('Gambar sudah siap. Tekan Bagikan sekali lagi.');
+        else if (e.name !== 'AbortError' && e.name !== 'InvalidStateError') unduh(ini.berkas);
+      }
+    }
+
+    function unduh(berkas) {
+      const tautan = el('a');
+      tautan.href = URL.createObjectURL(berkas);
+      tautan.download = berkas.name;
+      tautan.click();
+      setTimeout(() => URL.revokeObjectURL(tautan.href), 60000);
+      pesan('Gambar ayat diunduh.');
+    }
+
+    $('baru').addEventListener('click', bukaAyat);
+    $('buku').addEventListener('click', bukaAyat);
+    $('bagikan').addEventListener('click', bagikan);
+
+    // Warna sampul dipilih sekali, dan dipakai juga saat ayat terbuka.
+    const latar = LATAR[Math.floor(Math.random() * LATAR.length)];
+    warnai(latar);
+    // Hanya hitung ulang bila halaman ayat benar-benar berubah ukuran, bukan setiap bilah alamat bergerak.
+    new ResizeObserver(pasUkuran).observe($('isi'));
+    document.fonts.ready.then(pasUkuran);
   </script>
 </body>
+
 </html>

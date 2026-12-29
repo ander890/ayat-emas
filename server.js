@@ -13,7 +13,9 @@ const axios = require('axios');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const AYAT_FILE = path.join(__dirname, 'ayat.json');
-const ADMIN_PASSWORD = '123456';
+const HOST = process.env.HOST;
+// Password bawaan hanya untuk komputer lokal. Di server, admin mati sampai ADMIN_PASSWORD diisi.
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || (process.env.NODE_ENV === 'production' ? null : '123456');
 
 // Initialize OpenAI (akan menggunakan OPENAI_API_KEY dari environment variable)
 const openai = new OpenAI({
@@ -30,25 +32,38 @@ app.use(express.static(__dirname));
 const checkAdminAuth = (req, res, next) => {
   const pass = req.query.pass;
   
-  if (pass === ADMIN_PASSWORD) {
+  if (ADMIN_PASSWORD && pass === ADMIN_PASSWORD) {
     next();
   } else {
+    const salah = pass !== undefined;
     res.status(403).send(`
       <!DOCTYPE html>
       <html lang="id">
       <head>
         <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Akses Ditolak - Admin Ayat Profetik</title>
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css"
-          integrity="sha512-wnea99uKIC3TJF7v4eKk4Y+lMz2Mklv18+r4na2Gn1abDRPPOeef95xTzdwGD9e6zXJBteMIhZ1+68QC5byJZw=="
-          crossorigin="anonymous" referrerpolicy="no-referrer" />
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Masuk - Admin Ayat Profetik</title>
+        <style>
+          * { box-sizing: border-box; }
+          body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 1rem; background: #f3f5f9; color: #1b2030; font: 400 1rem/1.5 system-ui, sans-serif; }
+          form { width: 100%; max-width: 24rem; padding: 1.5rem; border: 1px solid #d5d9e3; border-radius: .75rem; background: #fff; }
+          h1 { margin: 0 0 1rem; font-size: 1.5rem; }
+          label { display: block; margin-bottom: .375rem; font-weight: 600; }
+          input, button { width: 100%; min-height: 2.75rem; border-radius: .5rem; font: inherit; }
+          input { padding: .5rem .75rem; border: 1px solid #7b8399; }
+          button { margin-top: 1rem; border: 0; background: #1f2a5a; color: #fff; font-weight: 600; cursor: pointer; }
+          :focus-visible { outline: 3px solid #4c63d2; outline-offset: 2px; }
+          .galat { margin: .5rem 0 0; color: #a61b2b; }
+        </style>
       </head>
-      <body class="bg-gray-100 min-h-screen flex items-center justify-center">
-        <div class="bg-white rounded-lg shadow-md p-8 max-w-md w-full">
-          <h1 class="text-2xl font-bold text-gray-800 mb-4 text-center">Akses Ditolak</h1>
-          <p class="text-gray-600 mb-6 text-center">Halaman ini memerlukan autentikasi. Silakan masukkan password yang benar.</p>
-        </div>
+      <body>
+        <form method="get" action="/admin">
+          <h1>Admin Ayat Profetik</h1>
+          <label for="pass">Password</label>
+          <input id="pass" name="pass" type="password" required autofocus autocomplete="current-password"${salah ? ' aria-invalid="true" aria-describedby="galat"' : ''}>
+          ${salah ? '<p id="galat" class="galat">Password salah. Coba lagi.</p>' : ''}
+          <button type="submit">Masuk</button>
+        </form>
       </body>
       </html>
     `);
@@ -59,7 +74,7 @@ const checkAdminAuth = (req, res, next) => {
 const checkAdminAuthAPI = (req, res, next) => {
   const pass = req.query.pass;
   
-  if (pass === ADMIN_PASSWORD) {
+  if (ADMIN_PASSWORD && pass === ADMIN_PASSWORD) {
     next();
   } else {
     res.status(403).json({ error: 'Akses ditolak. Password diperlukan.' });
@@ -87,10 +102,13 @@ const writeAyat = (data) => {
   }
 };
 
+// Karakter tak terlihat (mis. dari salin-tempel) membuat rentang ayat gagal dikenali
+const hapusKarakterTakTerlihat = (teks) => teks.replace(/[\u200b\u200e\u200f\u202a-\u202e\u2060-\u206f]/g, '');
+
 // Helper function untuk parse lokasi ayat (contoh: "Matius 5:16" -> {book: "matius", chapter: 5, verse: 16})
 const parseAyatLocation = (lokasi) => {
   // Normalize: ubah ke lowercase, trim, dan normalisasi spasi
-  let normalized = lokasi.toLowerCase().trim();
+  let normalized = hapusKarakterTakTerlihat(lokasi).toLowerCase().trim();
   
   // Hapus spasi sebelum dan sesudah colon, dash, atau comma
   normalized = normalized.replace(/\s*[:,-]\s*/g, (match) => {
@@ -105,7 +123,7 @@ const parseAyatLocation = (lokasi) => {
   
   // Pattern: "kitab pasal:ayat-ayat" (range) - HARUS dicek DULU sebelum single verse
   // Handle: "Efesus 3:16-17", "Matius 5:16-18", "1 Korintus 13:4-7", "Mazmur 119 : 105 - 107"
-  const rangeMatch = normalized.match(/^([1-3]?\s*[a-z]+)\s+(\d+):(\d+)[-–](\d+)/);
+  const rangeMatch = normalized.match(/^([1-3]?\s*[a-z][a-z\s-]*?)\s+(\d+):(\d+)[-–](\d+)/);
   if (rangeMatch) {
     const bookName = rangeMatch[1].trim().replace(/\s+/g, ''); // Hapus semua spasi
     return {
@@ -118,7 +136,7 @@ const parseAyatLocation = (lokasi) => {
   
   // Pattern: "kitab pasal:ayat" atau "kitab pasal-ayat" (single verse)
   // Handle: "1 Korintus 5:16", "Matius 5:16", "1korintus 5:16", "Efesus 3:16", "Mazmur 143: 8", "Mazmur 119 : 105"
-  const match = normalized.match(/^([1-3]?\s*[a-z]+)\s+(\d+)[:,-](\d+)/);
+  const match = normalized.match(/^([1-3]?\s*[a-z][a-z\s-]*?)\s+(\d+)[:,-](\d+)/);
   if (match) {
     const bookName = match[1].trim().replace(/\s+/g, ''); // Hapus semua spasi
     return {
@@ -134,7 +152,7 @@ const parseAyatLocation = (lokasi) => {
 // Helper function untuk menormalisasi format lokasi ayat
 const normalizeLokasiAyat = (lokasi) => {
   // Normalize: trim dan normalisasi spasi
-  let normalized = lokasi.trim();
+  let normalized = hapusKarakterTakTerlihat(lokasi).trim();
   
   // Hapus spasi sebelum dan sesudah colon, dash, atau comma
   normalized = normalized.replace(/\s*[:,-]\s*/g, (match) => {
@@ -336,9 +354,16 @@ const getAyatFromAlkitabMobi = async (lokasi) => {
       textContent = textContent.replace(/\s+/g, ' ').trim();
       
       if (textContent) {
-        verses.push({
-          verse,
-          content: textContent
+        // Sebagian pasal (terutama Mazmur) memakai penomoran Inggris di sumbernya dan
+        // menandai nomor TB di dalam teks, mis. "(46-3) Sebab itu ...". Pakai nomor TB.
+        let nomor = verse;
+        textContent.split(/(?=\(\d+-\d+\))/).forEach((bagian) => {
+          const tanda = bagian.match(/^\(\d+-(\d+)\)\s*/);
+          if (tanda) nomor = parseInt(tanda[1], 10);
+          const content = bagian.replace(/^\(\d+-\d+\)\s*/, '').trim();
+          if (content && !verses.some(v => v.verse === nomor)) {
+            verses.push({ verse: nomor, content });
+          }
         });
       }
     });
@@ -351,8 +376,8 @@ const getAyatFromAlkitabMobi = async (lokasi) => {
         .filter(v => v.verse >= parsed.verse && v.verse <= parsed.verseEnd)
         .sort((a, b) => a.verse - b.verse); // Urutkan berdasarkan nomor ayat
       
-      if (relevantVerses.length === 0) {
-        throw new Error(`Ayat ${parsed.verse}-${parsed.verseEnd} tidak ditemukan`);
+      if (relevantVerses.length !== parsed.verseEnd - parsed.verse + 1) {
+        throw new Error(`Ayat ${parsed.verse}-${parsed.verseEnd} tidak ditemukan lengkap`);
       }
       
       // Gabungkan semua ayat dengan spasi
@@ -802,8 +827,8 @@ app.post('/api/ayat/repair-all', checkAdminAuthAPI, async (req, res) => {
 });
 
 // Server startup
-app.listen(PORT, () => {
+app.listen(PORT, HOST, () => {
   console.log(`Server berjalan di http://localhost:${PORT}`);
-  console.log(`Admin page: http://localhost:${PORT}/admin?pass=123456`);
+  console.log(ADMIN_PASSWORD ? `Admin page: http://localhost:${PORT}/admin` : 'Admin nonaktif: ADMIN_PASSWORD belum diisi');
 });
 
